@@ -1,0 +1,2 @@
+[SUMMARY] layout-noc-router: 4 passed, 0 failed
+D:\CODE\GGANTIGRAVITY\layout-noc-router\tb\tb_noc_router.v:45: $finish called at 33500 (1ps)

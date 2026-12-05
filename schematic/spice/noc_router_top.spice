@@ -1,0 +1,13 @@
+* SkyWater 130nm Structural Netlist: noc_router_top (5-Port Crossbar)
+.SUBCKT noc_vc_crossbar IN_DATA OUT_DATA SEL VDD VSS
+MP_MUX OUT_DATA SEL VDD VDD sky130_fd_pr__pfet_01v8 w=0.84u l=0.15u
+MN_MUX OUT_DATA IN_DATA VSS VSS sky130_fd_pr__nfet_01v8 w=0.42u l=0.15u
+.ENDS noc_vc_crossbar
+
+.SUBCKT noc_router_top CLK RST L_VALID L_FLIT<33:0> L_OUT_VALID L_OUT_FLIT<33:0> N_RX_VALID N_RX<33:0> N_TX_VALID N_TX<33:0> S_RX_VALID S_RX<33:0> S_TX_VALID S_TX<33:0> E_RX_VALID E_RX<33:0> E_TX_VALID E_TX<33:0> W_RX_VALID W_RX<33:0> W_TX_VALID W_TX<33:0> VDD VSS
+X_VC_LOCAL L_FLIT L_OUT_FLIT L_VALID VDD VSS noc_vc_crossbar
+X_VC_NORTH N_RX N_TX N_RX_VALID VDD VSS noc_vc_crossbar
+X_VC_SOUTH S_RX S_TX S_RX_VALID VDD VSS noc_vc_crossbar
+X_VC_WEST  W_RX W_TX W_RX_VALID VDD VSS noc_vc_crossbar
+X_VC_EAST  E_RX E_TX E_RX_VALID VDD VSS noc_vc_crossbar
+.ENDS noc_router_top

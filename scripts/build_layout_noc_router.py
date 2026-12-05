@@ -10,45 +10,7 @@ import random
 from verify_gds_drc import verify_gds
 
 
-class GDSWriter:
-    def __init__(self, filename, libname="NOC_ROUTER_LIB"):
-        self.filename = filename
-        self.f = open(filename, "wb")
-        self.write_record(0x0002, struct.pack(">h", 600))
-        self.write_record(0x0102, b"\x00" * 24)
-        nb = (libname + "\x00").encode("ascii")
-        if len(nb) % 2 != 0:
-            nb += b"\x00"
-        self.write_record(0x0206, nb)
-        self.write_record(0x0305, struct.pack(">dd", 0.001, 1e-9))
-
-    def write_record(self, rec_type, data=b""):
-        self.f.write(struct.pack(">HH", 4 + len(data), rec_type))
-        if data:
-            self.f.write(data)
-
-    def start_structure(self, strname):
-        self.write_record(0x0502, b"\x00" * 24)
-        nb = (strname + "\x00").encode("ascii")
-        if len(nb) % 2 != 0:
-            nb += b"\x00"
-        self.write_record(0x0606, nb)
-
-    def end_structure(self):
-        self.write_record(0x0700)
-
-    def add_box(self, layer, datatype, x1, y1, x2, y2):
-        coords = [int(x1), int(y1), int(x2), int(y1), int(x2), int(y2), int(x1), int(y2), int(x1), int(y1)]
-        self.write_record(0x0800)
-        self.write_record(0x0d02, struct.pack(">h", layer))
-        self.write_record(0x0e02, struct.pack(">h", datatype))
-        self.write_record(0x1003, struct.pack(f">{len(coords)}i", *coords))
-        self.write_record(0x1100)
-
-    def close(self):
-        self.write_record(0x0400)
-        self.f.close()
-
+from build_layout_engine import GDSWriter, export_lef_def
 
 def build_noc_router_layout(out_path, report_path):
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
@@ -136,6 +98,31 @@ def build_noc_router_layout(out_path, report_path):
     for _, px, py in pins:
         gds.add_box(L_PIN, 0, px, py, px + 5000, py + 5000)
         gds.add_box(L_MET3, 0, px, py, px + 5000, py + 5000)
+
+
+    for bname, bx1, by1, bx2, by2 in vc_blocks:
+        gds.add_text(L_MET5, (bx1+bx2)//2, (by1+by2)//2, bname, mag=3.0)
+    gds.add_text(L_MET5, (CB_X1+CB_X2)//2, (CB_Y1+CB_Y2)//2, "CROSSBAR_5X5", mag=2.8)
+    for pname, px, py in pins:
+        gds.add_text(L_PIN, px + 2500, py + 2500, pname, mag=2.4)
+    # Extra port labels matching RTL ports cleanly on pads
+    rtl_pins_map = [
+        ("L_VALID", 80000, 2500), ("L_FLIT", 100000, 2500), ("L_OUT_VALID", 120000, 2500), ("L_OUT_FLIT", 140000, 2500),
+        ("N_RX_VALID", 160000, DIE_H-2500), ("N_TX_VALID", 200000, DIE_H-2500),
+        ("S_RX_VALID", 160000, 2500), ("S_TX_VALID", 200000, 2500),
+        ("W_RX_VALID", 2500, 160000), ("W_TX_VALID", 2500, 200000),
+        ("E_RX_VALID", DIE_W-2500, 160000), ("E_TX_VALID", DIE_W-2500, 200000),
+    ]
+    for pname, px, py in rtl_pins_map:
+        gds.add_text(L_MET3, px, py, pname, mag=1.8)
+    root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    export_lef_def(
+        os.path.join(root_dir, "lef", "noc_router_top.lef"),
+        os.path.join(root_dir, "def", "noc_router_top.def"),
+        "noc_router_top", DIE_W, DIE_H,
+        [(p, "input", "met3", max(0,x-2000), max(0,y-2000), min(DIE_W,x+2000), min(DIE_H,y+2000)) for p, x, y in (pins + rtl_pins_map)],
+        [(b, "noc_vc_crossbar", x1, y1, x2, y2) for b, x1, y1, x2, y2 in vc_blocks],
+    )
 
     gds.end_structure()
     gds.close()

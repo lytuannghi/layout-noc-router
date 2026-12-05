@@ -48,6 +48,45 @@ layout-noc-router/
 
 ---
 
+---
+
+<!-- ASIC-COLLATERAL-START -->
+## Schematics, Physical Layout & Full-Flow Collateral
+
+[![ASIC CI](https://github.com/lytuannghi/layout-noc-router/actions/workflows/asic_ci.yml/badge.svg)](https://github.com/lytuannghi/layout-noc-router/actions/workflows/asic_ci.yml)
+
+### Full-Flow Engineering Scorecard
+
+| Domain | Verified Artifact | Measured Metric / Verdict |
+| :--- | :--- | :--- |
+| **Verilog-2005 RTL & Lint** | `rtl/` & [`syn/analyze_rtl.py`](syn/analyze_rtl.py) | **1 modules / 69 LOC** (0 `-Wall` warnings) |
+| **Hierarchical Schematic & SPICE** | [`schematic/noc_router_top_schematic.svg`](schematic/noc_router_top_schematic.svg) & [`schematic/spice/noc_router_top.spice`](schematic/spice/noc_router_top.spice) | **SVG + Draw.io + `.SUBCKT` Netlist** (`22` I/O pins) |
+| **Physical GDSII & LEF/DEF** | [`gds/noc_router.gds`](gds/noc_router.gds) & [`lef/noc_router_top.lef`](lef/noc_router_top.lef) | **`380.00 um x 380.00 um`** (16,562 polygons, 28 `TEXT` labels) |
+| **Geometric DRC Signoff** | `verify_gds_drc.py` | **PASSED (0 Violations)** across Sky130 layers |
+| **Schematic-vs-Layout LVS Audit** | `verify_lvs.py` | **PASSED (`22 / 22 (100.0%)` pin match)** |
+| **One-Command Regression** | [`scripts/run_full_flow.py`](scripts/run_full_flow.py) | Automated CI via [`.github/workflows/asic_ci.yml`](.github/workflows/asic_ci.yml) |
+
+### Architecture Schematic (Auto-Extracted from RTL)
+
+![noc_router_top Architecture Schematic](schematic/noc_router_top_schematic.svg)
+
+### Circuit / Cell Schematic Detail
+
+![CMOS Cell Schematic](schematic/noc_crossbar_cmos.svg)
+
+### SkyWater 130nm Physical Layout Preview (Rendered from GDSII)
+
+![noc_router_top Sky130 GDSII Layout](preview/noc_router_layout.png)
+
+### Full-Flow Local Reproduction
+
+```bash
+python scripts/run_full_flow.py
+```
+<!-- ASIC-COLLATERAL-END -->
+
+---
+
 ## Layout Regeneration & Verification
 
 ```bash

@@ -1,0 +1,19 @@
+================================================================================
+RTL SYNTHESIS READINESS & CONSTRAINT REPORT: layout-noc-router
+Method : Static Verilog/SV Structural Parser + SDC Constraint Audit
+Note   : Foundry Gate-Level Netlist & STA require PDK Liberty (.lib) + Synopsys/OpenROAD
+================================================================================
+RTL Source Files Inspected : 1
+Code Lines (Non-Comment)   : 69
+Sequential Blocks          : 1
+Combinational Blocks       : 0
+Declared reg/logic Signals : 10
+
+MODULE BREAKDOWN:
+  rtl\noc_router_top.v                          | modules=noc_router_top               | loc=  69 | seq= 1 | comb= 0
+
+SDC CLOCK CONSTRAINTS:
+  noc_router_top.sdc: port=clk | period=5.00 ns | target=200.00 MHz
+
+ARITHMETIC DIVISION/MODULO CHECK: CLEAN (0 combinational / or % operators)
+================================================================================
